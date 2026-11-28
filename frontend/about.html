@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="About CampusConnect campus lost and found portal">
+<title>About | CampusConnect</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="/"><span class="brand-mark">⌕</span><span>Campus<span class="brand-accent">Connect</span><small>LOST & FOUND</small></span></a>
+<nav><a href="/">Home</a><a href="/browse.html">Browse Items</a><a href="/report.html">Report Item</a><a href="/dashboard.html">Dashboard</a><a href="/about.html">About</a><a id="adminNavLink" class="hidden" href="/admin.html">Admin</a></nav>
+<div class="nav-actions"><a class="btn btn-ghost" href="/login.html">Login</a><a class="btn btn-primary" href="/register.html">Join Campus</a><button id="logoutBtn" class="btn btn-ghost hidden">Logout</button></div></header>
+<main class="page-shell">
+<div class="page-heading"><p class="eyebrow">ABOUT CAMPUSCONNECT</p><h1>Helping campus belongings find their way home.</h1><p class="muted">CampusConnect is a campus lost-and-found portal where students can report lost or found items, search available reports, submit claims and manage their own activity.</p></div>
+<section class="dashboard-columns">
+<section class="auth-card">
+<p class="eyebrow">FOR STUDENTS</p><h2>One place for your campus reports.</h2>
+<p class="muted">Create a student account, report a lost or found item, browse reports and submit a claim when you recognise an item.</p>
+<div class="vertical-list top-gap">
+<div class="list-row"><div><h3>Report lost or found items</h3><p>Your reports are automatically shown in My Reports on your dashboard.</p></div></div>
+<div class="list-row"><div><h3>My Claims</h3><p>Claims you submit are automatically listed with their current status.</p></div></div>
+<div class="list-row"><div><h3>Claims on My Items</h3><p>Claims submitted by other students for your reports appear here so you can approve or reject them.</p></div></div>
+</div></section>
+<section class="auth-card">
+<p class="eyebrow">FOR ADMINISTRATORS</p><h2>Separate administrator access.</h2>
+<p class="muted">Administrators use a separate email and password. Student accounts cannot access the administrator dashboard or administrator API endpoints.</p>
+<div class="vertical-list top-gap">
+<div class="list-row"><div><h3>Admin dashboard</h3><p>Review campus reports, claims and portal statistics.</p></div></div>
+<div class="list-row"><div><h3>Role-based security</h3><p>The server checks the authenticated user's role before allowing admin operations.</p></div></div>
+</div>
+</section>
+</section>
+</main>
+<footer class="footer"><strong>CampusConnect</strong> · Helping campus belongings find their way home. <span>Built for the Sai University community.</span></footer>
+<script type="module" src="/js/api.js"></script>
+</body></html>

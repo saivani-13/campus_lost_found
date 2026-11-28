@@ -1,0 +1,87 @@
+import express from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import User from "../models/User.js";
+import { protect } from "../middleware/auth.js";
+
+const router = express.Router();
+
+function makeToken(user) {
+  return jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "2d" });
+}
+
+async function createStudent(req, res) {
+  try {
+    const { name, email, password } = req.body;
+    if (!name?.trim() || !email?.trim() || !password) {
+      return res.status(400).json({ message: "Name, email and password are required." });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ message: "Password must contain at least 8 characters." });
+    }
+    const normalizedEmail = email.toLowerCase().trim();
+    const exists = await User.findOne({ email: normalizedEmail });
+    if (exists) return res.status(409).json({ message: "An account with this email already exists." });
+
+    const hashed = await bcrypt.hash(password, 12);
+    const user = await User.create({ name: name.trim(), email: normalizedEmail, password: hashed, role: "student" });
+    res.status(201).json({
+      message: "Student registration successful.",
+      token: makeToken(user),
+      user: { id: user._id, name: user.name, email: user.email, role: user.role }
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Registration failed.", error: error.message });
+  }
+}
+
+router.post("/register", createStudent);
+router.post("/register/student", createStudent);
+
+router.post("/register/admin", async (req, res) => {
+  try {
+    const { name, email, password, setupKey } = req.body;
+    if (!name?.trim() || !email?.trim() || !password || !setupKey) {
+      return res.status(400).json({ message: "Name, email, password and admin setup key are required." });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ message: "Password must contain at least 8 characters." });
+    }
+    if (!process.env.ADMIN_REGISTRATION_KEY || setupKey !== process.env.ADMIN_REGISTRATION_KEY) {
+      return res.status(403).json({ message: "Invalid admin setup key." });
+    }
+    const normalizedEmail = email.toLowerCase().trim();
+    const exists = await User.findOne({ email: normalizedEmail });
+    if (exists) return res.status(409).json({ message: "An account with this email already exists." });
+
+    const hashed = await bcrypt.hash(password, 12);
+    const user = await User.create({ name: name.trim(), email: normalizedEmail, password: hashed, role: "admin" });
+    res.status(201).json({
+      message: "Admin registration successful.",
+      token: makeToken(user),
+      user: { id: user._id, name: user.name, email: user.email, role: user.role }
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Admin registration failed.", error: error.message });
+  }
+});
+
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email: email?.toLowerCase().trim() });
+    if (!user || !(await bcrypt.compare(password || "", user.password))) {
+      return res.status(401).json({ message: "Incorrect email or password." });
+    }
+    res.json({
+      message: "Login successful.",
+      token: makeToken(user),
+      user: { id: user._id, name: user.name, email: user.email, role: user.role }
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Login failed.", error: error.message });
+  }
+});
+
+router.get("/me", protect, (req, res) => res.json({ user: req.user }));
+export default router;
